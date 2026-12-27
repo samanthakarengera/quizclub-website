@@ -1,4 +1,4 @@
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from '../stats.js';
+import { getTot, berekenRondeScore, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from '../stats.js';
 
 let failures = 0;
 
@@ -12,6 +12,43 @@ function check(name, actual, expected) {
 
 check('Totaal van twee rondes', getTot({ r1: 12, r2: 8 }), 20);
 check('Gemiste ronde telt als nul', getTot({ r1: 18, r2: null }), 18);
+
+const scoreVragen = [
+  { id: 'r1-v1', ronde: 1, juistAntwoord: 0 },
+  { id: 'r1-v2', ronde: 1, juistAntwoord: 1 },
+  { id: 'r2-v1', ronde: 2, juistAntwoord: 2 },
+  { id: 'r2-v2', ronde: 2, juistAntwoord: 0 }
+];
+const antwoordenNoor = [
+  { vraagId: 'r1-v1', antwoord: 0 },
+  { vraagId: 'r1-v2', antwoord: 1 },
+  { vraagId: 'r2-v1', antwoord: 1 },
+  { vraagId: 'r2-v2', antwoord: 3 }
+];
+const antwoordenMilan = [
+  { vraagId: 'r1-v1', antwoord: 0 },
+  { vraagId: 'r1-v2', antwoord: 3 },
+  { vraagId: 'r2-v1', antwoord: 2 }
+];
+check('Twee juiste antwoorden leveren maximaal 20 punten op',
+  berekenRondeScore(scoreVragen, antwoordenNoor, 1), 20);
+check('Fout antwoord levert geen punten op voor die vraag',
+  berekenRondeScore(scoreVragen, antwoordenMilan, 1), 10);
+check('Ontbrekend antwoord levert geen punten op voor die vraag',
+  berekenRondeScore(scoreVragen, antwoordenMilan, 2), 10);
+check('Geen antwoorden levert nul punten op',
+  berekenRondeScore(scoreVragen, [], 1), 0);
+check('Ontbrekende antwoordenlijst levert nul punten op',
+  berekenRondeScore(scoreVragen, undefined, 1), 0);
+check('Score telt alleen antwoorden uit de gevraagde ronde mee',
+  berekenRondeScore(scoreVragen, antwoordenNoor, 2), 0);
+
+const scoresPerSpeler = [
+  { naam: 'Noor', r1: berekenRondeScore(scoreVragen, antwoordenNoor, 1), r2: berekenRondeScore(scoreVragen, antwoordenNoor, 2) },
+  { naam: 'Milan', r1: berekenRondeScore(scoreVragen, antwoordenMilan, 1), r2: berekenRondeScore(scoreVragen, antwoordenMilan, 2) }
+];
+check('Scores blijven aan de juiste speler en ronde gekoppeld',
+  scoresPerSpeler.map(p => p.naam + ':' + p.r1 + '/' + p.r2).join(', '), 'Noor:20/0, Milan:10/10');
 
 check('Speler die vooruitgaat wordt meest verbeterd',
   meestVerbeterd([{ naam: 'Vooruit', r1: 8, r2: 12 }])

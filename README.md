@@ -51,7 +51,7 @@ De tests controleren de scoreberekeningen. Er is geen `npm test`-script in `pack
 ## Belangrijke bestanden en mappen
 
 - `app.js`: HTTP-server, routes en HTML voor de pagina's.
-- `stats.js`: functies voor totalen, medailles, winnaar, geslaagden en gemiddelde.
+- `stats.js`: functies voor ronde- en totaalscores, medailles, winnaar, geslaagden en gemiddelde.
 - `scores.json`: scores van de recentste quizavond.
 - `uitslagen.csv`: resultaten die door het archief worden gelezen.
 - `tests/test.js`: tests voor de berekeningen in `stats.js`.

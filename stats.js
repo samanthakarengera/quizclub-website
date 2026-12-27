@@ -2,6 +2,20 @@ export function getTot(p) {
   return (p.r1 ?? 0) + (p.r2 ?? 0);
 }
 
+export function berekenRondeScore(vragen, antwoorden, ronde) {
+  const rondeVragen = vragen.filter(vraag => vraag.ronde === ronde);
+  if (rondeVragen.length === 0) return 0;
+
+  let juist = 0;
+  for (let i = 0; i < rondeVragen.length; i++) {
+    const antwoord = Array.isArray(antwoorden)
+      ? antwoorden.find(item => item.vraagId === rondeVragen[i].id)
+      : undefined;
+    if (antwoord && antwoord.antwoord === rondeVragen[i].juistAntwoord) juist++;
+  }
+  return Math.min(20, Math.round(20 * juist / rondeVragen.length));
+}
+
 export function medaille(t) {
   if (t >= 35) {
     return 'goud';
