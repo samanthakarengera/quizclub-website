@@ -1,78 +1,79 @@
-# Quizclub-website: een oefenproject
-
-> **Dit project is bewust slecht gemaakt.** Het is een oefening voor het opleidingsonderdeel *AI in Programming* aan de Erasmushogeschool Brussel. Gebruik het niet als voorbeeld van goede code.
-
-## Waarvoor dient deze repository?
-
-Wie programmeert, begint zelden met een lege map. Meestal neem je een project over van iemand anders: met fouten, zonder tests, met uitleg die niet meer klopt. In deze oefening leer je zo'n project overnemen, en het klaarmaken voor een collega en voor een agent.
-
-Daarom ontbreekt er veel, en staat er veel fout. Dat is de bedoeling. Er zijn geen tests. Alle code staat in één bestand. Er zitten fouten in de berekeningen en in de veiligheid. De uitleg van de vorige beheerder klopt niet meer. Wat er precies mis is, zoek je zelf: dat is de oefening.
-
-Alle namen, scores en codes in dit project zijn verzonnen.
-
-## Hoe gebruik je deze repository?
-
-1. Maak een **fork** naar je eigen GitHub-account.
-2. Werk in je fork, en volg de oefeningen van module 8 op Canvas.
-3. Lever de URL van je fork in.
-
-Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
-
----
-
 # Quizclub-website
 
-## Wat doet deze website?
+Dit is een oefenproject voor het opleidingsonderdeel *AI in Programming* aan de Erasmushogeschool Brussel. De repository is bedoeld om te oefenen met het overnemen en begrijpen van een bestaand project. De namen, scores en codes in de voorbeeldgegevens zijn verzonnen.
 
-De website toont de scores van de recentste quizavond, met totalen, medailles, winnaar, aantal geslaagden en gemiddelde. Via het archief kun je resultaten per speler bekijken. De route `/admin/publiceer` toont een bevestigingspagina; de huidige code verstuurt de uitslag niet naar een externe website.
+Maak een fork naar je eigen GitHub-account en volg de oefeningen van module 8 op Canvas. Lever de URL van je fork in. Stuur geen pull requests naar deze repository.
 
-## Starten
+## Wat doet de website?
 
-Je hebt Node.js 20.6 of nieuwer nodig. Installeer de dependencies en maak een lokale configuratie op basis van het voorbeeld:
+De website toont de scores van de recentste quizavond op de startpagina: scores per ronde, totalen, medailles, winnaar, aantal geslaagden en gemiddelde. Het archief toont per speler het aantal quizavonden en gouden medailles; een spelerspagina toont diens uitslagen.
+
+De route `/admin/publiceer` toont een bevestigingspagina. De code verstuurt geen uitslag naar een externe website. De server luistert op poort 3000.
+
+## Benodigdheden
+
+- Node.js 20.6 of nieuwer. De startopdracht gebruikt `--env-file`, dat vanaf Node.js 20.6 beschikbaar is.
+- npm, dat met Node.js wordt meegeleverd.
+
+## Installeren
+
+Voer de opdrachten vanuit de projectmap uit in PowerShell:
 
 ```powershell
 npm install
 Copy-Item .env.example .env
 ```
 
-Open `.env` en vul een geldige waarde in voor `SITE_CODE`. Bewaar die waarde lokaal en deel of commit het bestand niet. Start daarna de server:
+Kopieer `.env.example` alleen als `.env` nog niet bestaat, zodat je een bestaande lokale configuratie niet overschrijft. Open `.env` en vul een niet-lege waarde in voor `SITE_CODE`. Bewaar `.env` lokaal; deel of commit het niet.
+
+## Website starten
+
+Start de huidige server rechtstreeks met Node.js:
 
 ```powershell
 node --env-file=.env app.js
 ```
 
-Open <http://localhost:3000>. Stop de server met `Ctrl+C`.
+Open daarna <http://localhost:3000>. Stop de server met `Ctrl+C`.
 
-## Testen
+Gebruik hiervoor niet `npm start`: het startscript in `package.json` verwijst naar `start.js`, dat niet in de repository staat.
 
-Voer de tests uit vanuit de projectmap:
+## Tests uitvoeren
+
+Voer vanuit de projectmap uit:
 
 ```powershell
 node tests/test.js
 ```
 
-Het project heeft geen `npm test`-script.
+De tests controleren de scoreberekeningen. Er is geen `npm test`-script in `package.json`.
 
-## Waar staan de bestanden?
+## Belangrijke bestanden en mappen
 
-- `app.js`: HTTP-server en websitepagina's.
-- `stats.js`: berekeningen voor totalen, medailles, winnaar, geslaagden en gemiddelde.
-- `scores.json`: scores van de huidige quizavond.
-- `uitslagen.csv`: resultatenarchief.
-- `public/style.css`: vormgeving.
-- `lib/confetti.js`: confettieffect op de pagina met de laatste quizavond.
-- `tests/test.js`: tests voor de scoreberekeningen.
-- `extra/thema-winter/`: optioneel winterthema met installatie-uitleg.
+- `app.js`: HTTP-server, routes en HTML voor de pagina's.
+- `stats.js`: functies voor totalen, medailles, winnaar, geslaagden en gemiddelde.
+- `scores.json`: scores van de recentste quizavond.
+- `uitslagen.csv`: resultaten die door het archief worden gelezen.
+- `tests/test.js`: tests voor de berekeningen in `stats.js`.
+- `package.json` en `package-lock.json`: projectmetadata, dependencies en lockbestand.
+- `.env.example`: voorbeeld voor de lokale configuratie. `.env` bevat je eigen lokale waarde en hoort niet in versiebeheer.
+- `public/style.css`: vormgeving van de website.
+- `lib/confetti.js`: confettieffect dat op de startpagina wordt aangeroepen.
+- `extra/thema-winter/`: optioneel thema met CSS en installatie-uitleg; het thema is niet standaard actief.
+- `old_app.js`: extra oud app-bestand; de startopdracht hierboven gebruikt `app.js`.
+- `NOTES.txt`: projectnotities; controleer dit bestand op lokale of gevoelige informatie voordat je het deelt.
 
-## Regels van de quiz
+## Quizregels en berekeningen
 
 - Er zijn twee rondes; elke ronde levert 0 tot en met 20 punten op.
-- Het totaal is de som van beide rondes. Een ontbrekende ronde telt als 0.
-- Een speler is geslaagd met minstens 20 punten.
-- Het gemiddelde is de som van alle spelerstotalen gedeeld door het aantal spelers.
-- Medailles: goud vanaf 35 punten, zilver vanaf 30 en brons vanaf 25.
-- De hoogste totaalscore wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2; bij opnieuw gelijkspel wint de speler die het eerst in de lijst staat.
+- Het totaal van een speler is de som van ronde 1 en ronde 2. Een ontbrekende of `null`-ronde telt als 0.
+- Een speler is geslaagd bij een totaal van minstens 20 punten.
+- Medailles worden toegekend op basis van het totaal: goud vanaf 35, zilver vanaf 30 en brons vanaf 25 punten. Onder 25 punten is er geen medaille.
+- De hoogste totaalscore wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2. Als ook die gelijk is, wint de speler die het eerst in `scores.json` staat.
+- Het gemiddelde is de som van alle spelerstotalen gedeeld door het aantal spelers. Bij een lege spelerslijst is de uitkomst niet berekenbaar (`NaN`).
+
+Deze berekeningen staan in `stats.js`; `app.js` gebruikt ze om de startpagina en de resultaten in het archief op te bouwen.
 
 ## AI-gebruik
 
-AI is gebruikt als redactiehulp bij deze README-herschrijving. De beschrijving is gecontroleerd aan de hand van de broncode en de beschikbare tests. Controleer AI-suggesties altijd zelf en voer de relevante tests uit voordat je wijzigingen overneemt.
+AI is gebruikt als redactiehulp voor deze README. Controleer AI-suggesties altijd zelf en voer relevante tests uit voordat je wijzigingen overneemt.
