@@ -20,41 +20,59 @@ Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
 
 ---
 
-# Website van de quizclub
+# Quizclub-website
 
-*Hieronder staat de README van de vorige beheerder. Ze is niet meer helemaal juist.*
+## Wat doet deze website?
 
-website voor de quizclub. toont de scores van de laatste quizavond en het archief van alle avonden.
+De website toont de scores van de recentste quizavond, met totalen, medailles, winnaar, aantal geslaagden en gemiddelde. Via het archief kun je resultaten per speler bekijken. De route `/admin/publiceer` toont een bevestigingspagina; de huidige code verstuurt de uitslag niet naar een externe website.
 
-## starten
+## Starten
 
-```
+Je hebt Node.js 20.6 of nieuwer nodig. Installeer de dependencies en maak een lokale configuratie op basis van het voorbeeld:
+
+```powershell
 npm install
-cp .env.example .env
+Copy-Item .env.example .env
 ```
 
-zet daarna de code van de club in .env, achter SITE_CODE= (de code staat in NOTES.txt). start dan de server:
+Open `.env` en vul een geldige waarde in voor `SITE_CODE`. Bewaar die waarde lokaal en deel of commit het bestand niet. Start daarna de server:
 
-```
+```powershell
 node --env-file=.env app.js
 ```
 
-ga dan naar http://localhost:8080
+Open <http://localhost:3000>. Stop de server met `Ctrl+C`.
 
-## regels van de quiz
+## Testen
 
-- 2 rondes, elke ronde 0 tot en met 20 punten
-- totaal = ronde 1 + ronde 2
-- geslaagd met een totaal van minstens 20
-- gemiddelde = alle totalen samen, gedeeld door het aantal spelers
-- een gemiste ronde telt als 0
-- medailles: goud vanaf 35, zilver vanaf 30, brons vanaf 25
-- winnaar = hoogste totaal. bij een gelijk totaal wint de hoogste score in ronde 2. is dat ook gelijk, dan de eerste in de lijst
+Voer de tests uit vanuit de projectmap:
 
-## publiceren
+```powershell
+node tests/test.js
+```
 
-ga naar /admin/publiceer, dan gaat de uitslag naar de website van de club. de code staat in .env.
+Het project heeft geen `npm test`-script.
 
-## todo
+## Waar staan de bestanden?
 
-zie NOTES.txt
+- `app.js`: HTTP-server en websitepagina's.
+- `stats.js`: berekeningen voor totalen, medailles, winnaar, geslaagden en gemiddelde.
+- `scores.json`: scores van de huidige quizavond.
+- `uitslagen.csv`: resultatenarchief.
+- `public/style.css`: vormgeving.
+- `lib/confetti.js`: confettieffect op de pagina met de laatste quizavond.
+- `tests/test.js`: tests voor de scoreberekeningen.
+- `extra/thema-winter/`: optioneel winterthema met installatie-uitleg.
+
+## Regels van de quiz
+
+- Er zijn twee rondes; elke ronde levert 0 tot en met 20 punten op.
+- Het totaal is de som van beide rondes. Een ontbrekende ronde telt als 0.
+- Een speler is geslaagd met minstens 20 punten.
+- Het gemiddelde is de som van alle spelerstotalen gedeeld door het aantal spelers.
+- Medailles: goud vanaf 35 punten, zilver vanaf 30 en brons vanaf 25.
+- De hoogste totaalscore wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2; bij opnieuw gelijkspel wint de speler die het eerst in de lijst staat.
+
+## AI-gebruik
+
+AI is gebruikt als redactiehulp bij deze README-herschrijving. De beschrijving is gecontroleerd aan de hand van de broncode en de beschikbare tests. Controleer AI-suggesties altijd zelf en voer de relevante tests uit voordat je wijzigingen overneemt.
