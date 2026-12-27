@@ -42,6 +42,14 @@ check('Ontbrekende antwoordenlijst levert nul punten op',
   berekenRondeScore(scoreVragen, undefined, 1), 0);
 check('Score telt alleen antwoorden uit de gevraagde ronde mee',
   berekenRondeScore(scoreVragen, antwoordenNoor, 2), 0);
+const vierVragenRonde = [
+  { id: 'v1', ronde: 1, juistAntwoord: 0 },
+  { id: 'v2', ronde: 1, juistAntwoord: 0 },
+  { id: 'v3', ronde: 1, juistAntwoord: 0 },
+  { id: 'v4', ronde: 1, juistAntwoord: 0 }
+];
+check('Vier vragen verdelen 20 rondepunten in stappen van 5',
+  berekenRondeScore(vierVragenRonde, [{ vraagId: 'v1', antwoord: 0 }], 1), 5);
 
 const scoresPerSpeler = [
   { naam: 'Noor', r1: berekenRondeScore(scoreVragen, antwoordenNoor, 1), r2: berekenRondeScore(scoreVragen, antwoordenNoor, 2) },

@@ -94,8 +94,12 @@ const server = http.createServer(function (req, res) {
       'const vragen = [' +
       '{ id: "r1-v1", ronde: 1, juistAntwoord: 0, tekst: "Welke planeet staat bekend als de rode planeet?", opties: ["Mars", "Venus", "Jupiter", "Mercurius"] },' +
       '{ id: "r1-v2", ronde: 1, juistAntwoord: 1, tekst: "Hoeveel zijden heeft een zeshoek?", opties: ["Vijf", "Zes", "Zeven", "Acht"] },' +
+      '{ id: "r1-v3", ronde: 1, juistAntwoord: 0, tekst: "Wat is de grootste planeet in ons zonnestelsel?", opties: ["Jupiter", "Saturnus", "Aarde", "Neptunus"] },' +
+      '{ id: "r1-v4", ronde: 1, juistAntwoord: 0, tekst: "Wat is de chemische formule van water?", opties: ["H2O", "CO2", "NaCl", "O2"] },' +
       '{ id: "r2-v1", ronde: 2, juistAntwoord: 2, tekst: "Welke oceaan is de grootste?", opties: ["Atlantische Oceaan", "Indische Oceaan", "Stille Oceaan", "Arctische Oceaan"] },' +
-      '{ id: "r2-v2", ronde: 2, juistAntwoord: 2, tekst: "Welk gas nemen planten op tijdens fotosynthese?", opties: ["Zuurstof", "Stikstof", "Koolstofdioxide", "Waterstof"] }' +
+      '{ id: "r2-v2", ronde: 2, juistAntwoord: 2, tekst: "Welk gas nemen planten op tijdens fotosynthese?", opties: ["Zuurstof", "Stikstof", "Koolstofdioxide", "Waterstof"] },' +
+      '{ id: "r2-v3", ronde: 2, juistAntwoord: 0, tekst: "Welk instrument meet de temperatuur?", opties: ["Thermometer", "Barometer", "Liniaal", "Kompas"] },' +
+      '{ id: "r2-v4", ronde: 2, juistAntwoord: 0, tekst: "Hoeveel minuten zitten er in een uur?", opties: ["60", "100", "24", "30"] }' +
       '];' +
       'const spelers = [];' +
       'let spelAntwoorden = [];' +
@@ -112,7 +116,9 @@ const server = http.createServer(function (req, res) {
       'function toonVraag() {' +
       'const vraag = vragen[vraagIndex];' +
       'document.getElementById("beurt-info").textContent = "Aan de beurt: " + spelers[spelerIndex] + " (speler " + (spelerIndex + 1) + " van " + spelers.length + ")";' +
-      'document.getElementById("voortgang-vraag").textContent = "Vraag " + (vraagIndex + 1) + " van " + vragen.length;' +
+      'const rondeVragen = vragen.filter(function (item) { return item.ronde === vraag.ronde; });' +
+      'const vraagNummer = rondeVragen.findIndex(function (item) { return item.id === vraag.id; }) + 1;' +
+      'document.getElementById("voortgang-vraag").textContent = "Ronde " + vraag.ronde + " - vraag " + vraagNummer + " van " + rondeVragen.length;' +
       'document.getElementById("vraag-tekst").textContent = vraag.tekst;' +
       'const opties = document.getElementById("antwoord-opties"); opties.replaceChildren();' +
       'antwoordKnop.disabled = true;' +
