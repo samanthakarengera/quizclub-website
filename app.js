@@ -28,7 +28,7 @@ function leesArchief() {
 function kop(titel) {
   return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel +
     '</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/winter.css"></head><body>' +
-    '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a></nav>';
+    '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a> <a href="/spel">Quizspel</a></nav>';
 }
 
 function voet() {
@@ -67,6 +67,43 @@ const server = http.createServer(function (req, res) {
     // confetti voor de winnaar!!
     html += '<script src="/lib/confetti.js"></script><script>feestregen();</script>';
     html += voet();
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+  } else if (url.pathname == '/spel') {
+    let html = kop('Quizspel');
+    html += '<main id="speler-invoer"><h1>Quizspel</h1><h2>Wie speelt mee?</h2>' +
+      '<form id="spelers-form"><label for="speler-naam">Naam van een speler</label> ' +
+      '<input id="speler-naam" name="naam" type="text" required autocomplete="off"> ' +
+      '<button type="submit">Speler toevoegen</button></form>' +
+      '<p id="spelers-fout" class="foutmelding" role="alert" hidden></p>' +
+      '<h2>Spelers</h2><ul id="spelers-lijst" aria-live="polite"></ul>' +
+      '<button id="doorgaan" type="button" disabled>Doorgaan naar het spel</button></main>' +
+      '<main id="spel-scherm" hidden><h1>Quizspel</h1><p>De spelers zijn klaar om te beginnen:</p>' +
+      '<ul id="spel-spelers"></ul><p>De quizrondes worden in een volgende stap toegevoegd.</p></main>' +
+      '<script>' +
+      'const spelers = [];' +
+      'const formulier = document.getElementById("spelers-form");' +
+      'const naamVeld = document.getElementById("speler-naam");' +
+      'const spelersLijst = document.getElementById("spelers-lijst");' +
+      'const foutmelding = document.getElementById("spelers-fout");' +
+      'const doorgaanKnop = document.getElementById("doorgaan");' +
+      'formulier.addEventListener("submit", function (event) {' +
+      'event.preventDefault();' +
+      'const naam = naamVeld.value.trim();' +
+      'if (!naam) { foutmelding.textContent = "Vul een naam in."; foutmelding.hidden = false; naamVeld.focus(); return; }' +
+      'spelers.push(naam);' +
+      'const speler = document.createElement("li"); speler.textContent = naam; spelersLijst.appendChild(speler);' +
+      'naamVeld.value = ""; foutmelding.hidden = true; doorgaanKnop.disabled = false; naamVeld.focus();' +
+      '});' +
+      'doorgaanKnop.addEventListener("click", function () {' +
+      'if (spelers.length === 0) return;' +
+      'sessionStorage.setItem("quizclub-spelers", JSON.stringify(spelers));' +
+      'const klaarLijst = document.getElementById("spel-spelers");' +
+      'spelers.forEach(function (naam) { const speler = document.createElement("li"); speler.textContent = naam; klaarLijst.appendChild(speler); });' +
+      'document.getElementById("speler-invoer").hidden = true;' +
+      'document.getElementById("spel-scherm").hidden = false;' +
+      '});' +
+      '</script>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/archief') {

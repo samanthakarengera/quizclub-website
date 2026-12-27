@@ -6,7 +6,7 @@ Maak een fork naar je eigen GitHub-account en volg de oefeningen van module 8 op
 
 ## Wat doet de website?
 
-De website toont de scores van de recentste quizavond op de startpagina: scores per ronde, totalen, medailles, winnaar, aantal geslaagden en gemiddelde. Het archief toont per speler het aantal quizavonden en gouden medailles; een spelerspagina toont diens uitslagen.
+De website toont de scores van de recentste quizavond op de startpagina: scores per ronde, totalen, medailles, winnaar, meest verbeterde speler(s), aantal geslaagden en gemiddelde. Het archief toont per speler het aantal quizavonden en gouden medailles; een spelerspagina toont diens uitslagen.
 
 De route `/admin/publiceer` toont een bevestigingspagina. De code verstuurt geen uitslag naar een externe website. De server luistert op poort 3000.
 
@@ -70,6 +70,7 @@ De tests controleren de scoreberekeningen. Er is geen `npm test`-script in `pack
 - Een speler is geslaagd bij een totaal van minstens 20 punten.
 - Medailles worden toegekend op basis van het totaal: goud vanaf 35, zilver vanaf 30 en brons vanaf 25 punten. Onder 25 punten is er geen medaille.
 - De hoogste totaalscore wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2. Als ook die gelijk is, wint de speler die het eerst in `scores.json` staat.
+- De meeste verbetering is het verschil tussen ronde 2 en ronde 1. Ontbrekende of `null`-rondes tellen als 0. Alle spelers met dezelfde grootste positieve verbetering worden getoond; als niemand vooruitgaat, wordt dat gemeld.
 - Het gemiddelde is de som van alle spelerstotalen gedeeld door het aantal spelers. Bij een lege spelerslijst is de uitkomst niet berekenbaar (`NaN`).
 
 Deze berekeningen staan in `stats.js`; `app.js` gebruikt ze om de startpagina en de resultaten in het archief op te bouwen.
