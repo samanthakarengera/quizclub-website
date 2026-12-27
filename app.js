@@ -85,11 +85,12 @@ const server = http.createServer(function (req, res) {
       '<p id="antwoord-fout" class="foutmelding" role="alert" hidden></p>' +
       '<button id="antwoord-indienen" type="submit" disabled>Antwoord vastleggen</button></form>' +
       '<section id="quiz-afgerond" hidden><h2>Alle vragen beantwoord</h2>' +
-      '<h3>Scores per ronde</h3><table><thead><tr><th>Speler</th><th>Ronde 1</th><th>Ronde 2</th></tr></thead>' +
+      '<p id="spel-winnaar" class="winnaar" aria-live="polite"></p>' +
+      '<h3>Scorebord</h3><table><thead><tr><th>Speler</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr></thead>' +
       '<tbody id="spel-scores"></tbody></table><h3>Antwoorden per speler</h3>' +
       '<div id="antwoorden-per-speler"></div></section></main>' +
       '<script type="module">' +
-      'import { berekenRondeScore } from "/stats.js";' +
+      'import { berekenRondeScore, getTot, medaille, winnaar } from "/stats.js";' +
       'const vragen = [' +
       '{ id: "r1-v1", ronde: 1, juistAntwoord: 0, tekst: "Welke planeet staat bekend als de rode planeet?", opties: ["Mars", "Venus", "Jupiter", "Mercurius"] },' +
       '{ id: "r1-v2", ronde: 1, juistAntwoord: 1, tekst: "Hoeveel zijden heeft een zeshoek?", opties: ["Vijf", "Zes", "Zeven", "Acht"] },' +
@@ -131,9 +132,11 @@ const server = http.createServer(function (req, res) {
       'spelScores = spelAntwoorden.map(function (speler) { return { naam: speler.naam, r1: berekenRondeScore(vragen, speler.antwoorden, 1), r2: berekenRondeScore(vragen, speler.antwoorden, 2) }; });' +
       'sessionStorage.setItem("quizclub-scores", JSON.stringify(spelScores));' +
       'const scoreLijst = document.getElementById("spel-scores");' +
+      'const winnaarSpel = winnaar(spelScores);' +
+      'document.getElementById("spel-winnaar").textContent = "Winnaar: " + winnaarSpel.naam + " (" + getTot(winnaarSpel) + " punten)";' +
       'spelScores.forEach(function (speler) {' +
       'const rij = document.createElement("tr");' +
-      '[speler.naam, speler.r1, speler.r2].forEach(function (waarde) { const cel = document.createElement("td"); cel.textContent = String(waarde); rij.appendChild(cel); });' +
+      '[speler.naam, speler.r1, speler.r2, getTot(speler), medaille(getTot(speler)) || "Geen"].forEach(function (waarde) { const cel = document.createElement("td"); cel.textContent = String(waarde); rij.appendChild(cel); });' +
       'scoreLijst.appendChild(rij);' +
       '});' +
       'const overzicht = document.getElementById("antwoorden-per-speler");' +
