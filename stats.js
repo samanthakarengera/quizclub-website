@@ -25,6 +25,21 @@ export function winnaar(lijst) {
   return w;
 }
 
+export function meestVerbeterd(lijst) {
+  let maxVerbetering = 0;
+  let spelers = [];
+  for (let i = 0; i < lijst.length; i++) {
+    let verbetering = (lijst[i].r2 ?? 0) - (lijst[i].r1 ?? 0);
+    if (verbetering > maxVerbetering) {
+      maxVerbetering = verbetering;
+      spelers = [lijst[i]];
+    } else if (verbetering === maxVerbetering && verbetering > 0) {
+      spelers.push(lijst[i]);
+    }
+  }
+  return spelers;
+}
+
 export function aantalGeslaagden(lijst) {
   let geslaagd = 0;
   for (let i = 0; i < lijst.length; i++) {

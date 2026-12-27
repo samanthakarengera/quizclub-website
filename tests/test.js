@@ -1,4 +1,4 @@
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde } from '../stats.js';
+import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from '../stats.js';
 
 let failures = 0;
 
@@ -12,6 +12,30 @@ function check(name, actual, expected) {
 
 check('Totaal van twee rondes', getTot({ r1: 12, r2: 8 }), 20);
 check('Gemiste ronde telt als nul', getTot({ r1: 18, r2: null }), 18);
+
+check('Speler die vooruitgaat wordt meest verbeterd',
+  meestVerbeterd([{ naam: 'Vooruit', r1: 8, r2: 12 }])
+    .map(p => p.naam).join(', '), 'Vooruit');
+check('Speler met grootste verbetering wordt gekozen',
+  meestVerbeterd([
+    { naam: 'Klein', r1: 10, r2: 12 },
+    { naam: 'Groot', r1: 5, r2: 11 },
+    { naam: 'Middel', r1: 7, r2: 10 }
+  ]).map(p => p.naam).join(', '), 'Groot');
+check('Alle spelers met dezelfde grootste verbetering worden getoond',
+  meestVerbeterd([
+    { naam: 'Gelijk 1', r1: 5, r2: 10 },
+    { naam: 'Kleiner', r1: 10, r2: 12 },
+    { naam: 'Gelijk 2', r1: 8, r2: 13 }
+  ]).map(p => p.naam).join(', '), 'Gelijk 1, Gelijk 2');
+check('Ontbrekende ronde telt als nul bij verbetering',
+  meestVerbeterd([{ naam: 'Ontbrekende ronde 1', r2: 7 }])
+    .map(p => p.naam).join(', '), 'Ontbrekende ronde 1');
+check('Geen speler wordt getoond als niemand vooruitgaat',
+  meestVerbeterd([
+    { naam: 'Gelijk gebleven', r1: 8, r2: 8 },
+    { naam: 'Achteruit', r1: 10, r2: 7 }
+  ]).length, 0);
 
 const exact35 = { r1: 20, r2: 15 };
 check('Totaal van precies 35', getTot(exact35), 35);
