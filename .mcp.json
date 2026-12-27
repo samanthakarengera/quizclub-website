@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "quizarchief": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp/server.js"],
+      "tools": ["*"]
+    },
+    "trello": {
+      "type": "http",
+      "url": "https://mcp.trello.com/v1",
+      "tools": ["*"]
+    }
+  }
+}
