@@ -78,15 +78,63 @@ const server = http.createServer(function (req, res) {
       '<p id="spelers-fout" class="foutmelding" role="alert" hidden></p>' +
       '<h2>Spelers</h2><ul id="spelers-lijst" aria-live="polite"></ul>' +
       '<button id="doorgaan" type="button" disabled>Doorgaan naar het spel</button></main>' +
-      '<main id="spel-scherm" hidden><h1>Quizspel</h1><p>De spelers zijn klaar om te beginnen:</p>' +
-      '<ul id="spel-spelers"></ul><p>De quizrondes worden in een volgende stap toegevoegd.</p></main>' +
+      '<main id="spel-scherm" hidden><h1>Quizspel</h1>' +
+      '<p id="beurt-info" class="beurt-info"></p><p id="voortgang-vraag"></p>' +
+      '<form id="antwoord-form" hidden><fieldset><legend id="vraag-tekst"></legend>' +
+      '<div id="antwoord-opties"></div></fieldset>' +
+      '<p id="antwoord-fout" class="foutmelding" role="alert" hidden></p>' +
+      '<button id="antwoord-indienen" type="submit" disabled>Antwoord vastleggen</button></form>' +
+      '<section id="quiz-afgerond" hidden><h2>Alle vragen beantwoord</h2>' +
+      '<div id="antwoorden-per-speler"></div></section></main>' +
       '<script>' +
+      'const vragen = [' +
+      '{ tekst: "Welke planeet staat bekend als de rode planeet?", opties: ["Mars", "Venus", "Jupiter", "Mercurius"] },' +
+      '{ tekst: "Hoeveel zijden heeft een zeshoek?", opties: ["Vijf", "Zes", "Zeven", "Acht"] },' +
+      '{ tekst: "Welke oceaan is de grootste?", opties: ["Atlantische Oceaan", "Indische Oceaan", "Stille Oceaan", "Arctische Oceaan"] }' +
+      '];' +
       'const spelers = [];' +
+      'let spelAntwoorden = [];' +
+      'let spelerIndex = 0;' +
+      'let vraagIndex = 0;' +
       'const formulier = document.getElementById("spelers-form");' +
       'const naamVeld = document.getElementById("speler-naam");' +
       'const spelersLijst = document.getElementById("spelers-lijst");' +
       'const foutmelding = document.getElementById("spelers-fout");' +
       'const doorgaanKnop = document.getElementById("doorgaan");' +
+      'const antwoordFormulier = document.getElementById("antwoord-form");' +
+      'const antwoordKnop = document.getElementById("antwoord-indienen");' +
+      'function toonVraag() {' +
+      'const vraag = vragen[vraagIndex];' +
+      'document.getElementById("beurt-info").textContent = "Aan de beurt: " + spelers[spelerIndex] + " (speler " + (spelerIndex + 1) + " van " + spelers.length + ")";' +
+      'document.getElementById("voortgang-vraag").textContent = "Vraag " + (vraagIndex + 1) + " van " + vragen.length;' +
+      'document.getElementById("vraag-tekst").textContent = vraag.tekst;' +
+      'const opties = document.getElementById("antwoord-opties"); opties.replaceChildren();' +
+      'antwoordKnop.disabled = true;' +
+      'vraag.opties.forEach(function (tekst, index) {' +
+      'const label = document.createElement("label"); label.className = "quiz-optie";' +
+      'const optie = document.createElement("input"); optie.type = "radio"; optie.name = "antwoord"; optie.value = String(index); optie.required = true;' +
+      'optie.addEventListener("change", function () { antwoordKnop.disabled = false; document.getElementById("antwoord-fout").hidden = true; });' +
+      'label.appendChild(optie); label.appendChild(document.createTextNode(" " + tekst)); opties.appendChild(label);' +
+      '});' +
+      'document.getElementById("antwoord-fout").hidden = true;' +
+      'antwoordFormulier.hidden = false;' +
+      '}' +
+      'function toonResultaten() {' +
+      'antwoordFormulier.hidden = true;' +
+      'document.getElementById("beurt-info").textContent = "Iedereen heeft alle vragen beantwoord.";' +
+      'document.getElementById("voortgang-vraag").hidden = true;' +
+      'const overzicht = document.getElementById("antwoorden-per-speler");' +
+      'spelAntwoorden.forEach(function (speler, index) {' +
+      'const sectie = document.createElement("section");' +
+      'const titel = document.createElement("h3"); titel.textContent = "Speler " + (index + 1) + ": " + speler.naam; sectie.appendChild(titel);' +
+      'const lijst = document.createElement("ul");' +
+      'speler.antwoorden.forEach(function (antwoord, antwoordIndex) {' +
+      'const item = document.createElement("li"); item.textContent = "Vraag " + (antwoordIndex + 1) + ": " + antwoord.antwoord; lijst.appendChild(item);' +
+      '});' +
+      'sectie.appendChild(lijst); overzicht.appendChild(sectie);' +
+      '});' +
+      'document.getElementById("quiz-afgerond").hidden = false;' +
+      '}' +
       'formulier.addEventListener("submit", function (event) {' +
       'event.preventDefault();' +
       'const naam = naamVeld.value.trim();' +
@@ -98,10 +146,20 @@ const server = http.createServer(function (req, res) {
       'doorgaanKnop.addEventListener("click", function () {' +
       'if (spelers.length === 0) return;' +
       'sessionStorage.setItem("quizclub-spelers", JSON.stringify(spelers));' +
-      'const klaarLijst = document.getElementById("spel-spelers");' +
-      'spelers.forEach(function (naam) { const speler = document.createElement("li"); speler.textContent = naam; klaarLijst.appendChild(speler); });' +
+      'spelAntwoorden = spelers.map(function (naam) { return { naam: naam, antwoorden: [] }; });' +
+      'sessionStorage.setItem("quizclub-antwoorden", JSON.stringify(spelAntwoorden));' +
       'document.getElementById("speler-invoer").hidden = true;' +
       'document.getElementById("spel-scherm").hidden = false;' +
+      'toonVraag();' +
+      '});' +
+      'antwoordFormulier.addEventListener("submit", function (event) {' +
+      'event.preventDefault();' +
+      'const gekozen = document.querySelector("input[name=\\"antwoord\\"]:checked");' +
+      'if (!gekozen) { const melding = document.getElementById("antwoord-fout"); melding.textContent = "Kies eerst een antwoord."; melding.hidden = false; return; }' +
+      'spelAntwoorden[spelerIndex].antwoorden[vraagIndex] = { vraag: vragen[vraagIndex].tekst, antwoord: vragen[vraagIndex].opties[Number(gekozen.value)] };' +
+      'sessionStorage.setItem("quizclub-antwoorden", JSON.stringify(spelAntwoorden));' +
+      'if (spelerIndex + 1 < spelers.length) { spelerIndex++; } else { spelerIndex = 0; vraagIndex++; }' +
+      'if (vraagIndex < vragen.length) { toonVraag(); } else { toonResultaten(); }' +
       '});' +
       '</script>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
